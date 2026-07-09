@@ -1,4 +1,5 @@
 const authService = require('../services/authService');
+const { User } = require('../models');
 const { sendSuccess } = require('../utils/response');
 const { setAuthCookies, clearAuthCookies } = require('../services/authService');
 
@@ -45,7 +46,11 @@ const refresh = async (req, res, next) => {
 
 const getProfile = async (req, res, next) => {
   try {
-    sendSuccess(res, 'Profile retrieved', { user: req.user });
+    const user = await User.findById(req.user._id).populate(
+      'favourites',
+      'title price image available'
+    );
+    sendSuccess(res, 'Profile retrieved', { user });
   } catch (error) {
     next(error);
   }

@@ -78,6 +78,11 @@ const orderSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    deliveryInstructions: {
+      type: String,
+      default: null,
+      maxlength: 500,
+    },
     phone: {
       type: String,
       default: null,

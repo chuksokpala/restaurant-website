@@ -92,15 +92,20 @@ export default function OrdersPage() {
                 </div>
               ))}
             </div>
-            {['pending', 'paid'].includes(order.orderStatus) && (
-              <button
-                onClick={() => handleCancel(order._id)}
-                disabled={cancelling === order._id}
-                className="btn-danger text-sm"
-              >
-                {cancelling === order._id ? 'Cancelling...' : 'Cancel Order'}
-              </button>
-            )}
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/orders/${order._id}`} className="btn-secondary text-sm">
+                Track Order
+              </Link>
+              {order.orderStatus === 'pending' && (
+                <button
+                  onClick={() => handleCancel(order._id)}
+                  disabled={cancelling === order._id}
+                  className="btn-danger text-sm"
+                >
+                  {cancelling === order._id ? 'Cancelling...' : 'Cancel Order'}
+                </button>
+              )}
+            </div>
           </div>
         ))}
       </div>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, ShoppingBag, Users, UtensilsCrossed,
-  Package, Star, Settings, LogOut, Menu, X,
+  Package, Star, Settings, LogOut, Menu, X, CalendarDays, BarChart3, Images,
 } from 'lucide-react';
 import { useState } from 'react';
 import useAuthStore from '@/store/authStore';
@@ -13,10 +13,13 @@ import { cn } from '@/lib/utils';
 const sidebarLinks = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
+  { href: '/admin/reservations', label: 'Reservations', icon: CalendarDays },
   { href: '/admin/customers', label: 'Customers', icon: Users },
   { href: '/admin/menu', label: 'Menu', icon: UtensilsCrossed },
+  { href: '/admin/gallery', label: 'Gallery', icon: Images },
   { href: '/admin/inventory', label: 'Inventory', icon: Package },
   { href: '/admin/reviews', label: 'Reviews', icon: Star },
+  { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 

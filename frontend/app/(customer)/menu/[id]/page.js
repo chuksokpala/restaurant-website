@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { Minus, Plus, ShoppingCart, Star } from 'lucide-react';
+import { Heart, Minus, Plus, ShoppingCart } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { menuService } from '@/services/menuService';
 import { reviewService } from '@/services/reviewService';
+import { userService } from '@/services/userService';
 import useCartStore from '@/store/cartStore';
 import useAuthStore from '@/store/authStore';
 import { formatCurrency } from '@/lib/utils';
@@ -25,8 +26,10 @@ export default function MenuDetailPage() {
   const [error, setError] = useState(null);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [isFavourite, setIsFavourite] = useState(false);
+  const [togglingFav, setTogglingFav] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, isCustomer } = useAuthStore();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -37,6 +40,12 @@ export default function MenuDetailPage() {
         ]);
         setMenu(menuRes.data.data);
         setReviews(reviewRes.data.data || []);
+
+        if (isAuthenticated && isCustomer()) {
+          const favRes = await userService.getFavourites();
+          const favs = favRes.data.data || [];
+          setIsFavourite(favs.some((f) => f._id === id));
+        }
       } catch {
         setError('Failed to load menu item');
       } finally {
@@ -44,7 +53,7 @@ export default function MenuDetailPage() {
       }
     };
     fetchData();
-  }, [id]);
+  }, [id, isAuthenticated, isCustomer]);
 
   const handleAddToCart = () => {
     if (!menu.available || menu.stockQuantity === 0) {
@@ -53,6 +62,23 @@ export default function MenuDetailPage() {
     }
     addItem(menu, quantity);
     toast.success(`Added ${quantity} x ${menu.title} to cart`);
+  };
+
+  const handleToggleFavourite = async () => {
+    if (!isAuthenticated || !isCustomer()) {
+      toast.error('Please login as a customer to save favourites');
+      return;
+    }
+    setTogglingFav(true);
+    try {
+      const { data } = await userService.toggleFavourite(id);
+      setIsFavourite(data.data.favourited);
+      toast.success(data.data.favourited ? 'Added to favourites' : 'Removed from favourites');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update favourites');
+    } finally {
+      setTogglingFav(false);
+    }
   };
 
   const handleSubmitReview = async (e) => {
@@ -146,6 +172,15 @@ export default function MenuDetailPage() {
             >
               <ShoppingCart className="h-5 w-5" />
               Add to Cart
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleFavourite}
+              disabled={togglingFav}
+              className="btn-secondary"
+              aria-label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+            >
+              <Heart className={`h-5 w-5 ${isFavourite ? 'fill-red-500 text-red-500' : ''}`} />
             </button>
           </div>
         </motion.div>

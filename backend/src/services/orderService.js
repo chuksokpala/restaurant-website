@@ -30,7 +30,7 @@ const buildOrderItems = async (items) => {
   return { orderItems, subtotal };
 };
 
-const createOrder = async (userId, { items, deliveryAddress, phone }) => {
+const createOrder = async (userId, { items, deliveryAddress, phone, deliveryInstructions }) => {
   const { orderItems, subtotal } = await buildOrderItems(items);
   const deliveryFee = DELIVERY_FEE;
   const total = subtotal + deliveryFee;
@@ -44,6 +44,7 @@ const createOrder = async (userId, { items, deliveryAddress, phone }) => {
     total,
     deliveryAddress,
     phone,
+    deliveryInstructions: deliveryInstructions || null,
     paymentReference,
     paymentStatus: PAYMENT_STATUSES.PENDING,
     orderStatus: ORDER_STATUSES.PENDING,
@@ -134,8 +135,8 @@ const cancelOrder = async (orderId, userId, cancelReason, isAdmin = false) => {
     throw new AppError('Not authorized to cancel this order', 403);
   }
 
-  if (![ORDER_STATUSES.PENDING, ORDER_STATUSES.PAID].includes(order.orderStatus)) {
-    throw new AppError('Only pending or paid orders can be cancelled', 400);
+  if (order.orderStatus !== ORDER_STATUSES.PENDING) {
+    throw new AppError('Only unpaid pending orders can be cancelled', 400);
   }
 
   validateTransition(order.orderStatus, ORDER_STATUSES.CANCELLED);

@@ -38,6 +38,19 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
+    favourites: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Menu',
+      },
+    ],
+    addresses: [
+      {
+        label: { type: String, trim: true, default: 'Home' },
+        address: { type: String, required: true, trim: true },
+        isDefault: { type: Boolean, default: false },
+      },
+    ],
     refreshToken: {
       type: String,
       select: false,

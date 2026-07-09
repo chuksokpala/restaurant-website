@@ -2,11 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ArrowRight, Clock, Star, Truck } from 'lucide-react';
+import { ArrowRight, Clock, Star, Truck, CalendarDays } from 'lucide-react';
 import MenuCard from '@/components/menu/MenuCard';
 import { MenuCardSkeleton } from '@/components/ui/Skeleton';
+import StarRating from '@/components/ui/StarRating';
+import NewsletterForm from '@/components/ui/NewsletterForm';
 import { menuService } from '@/services/menuService';
+import { OPENING_HOURS, TESTIMONIALS } from '@/lib/restaurant';
+import GalleryPreview from '@/components/gallery/GalleryPreview';
 
 export default function HomePage() {
   const [featured, setFeatured] = useState([]);
@@ -34,7 +39,17 @@ export default function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden bg-gradient-to-br from-dark-900 via-dark-800 to-brand-900">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
+        <div className="absolute inset-0 opacity-30">
+          <Image
+            src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=80"
+            alt="Fresh plated restaurant dishes"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-dark-950/95 via-dark-900/85 to-dark-900/60" />
+        </div>
         <div className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -57,8 +72,8 @@ export default function HomePage() {
               <Link href="/menu" className="btn-primary bg-brand-500 hover:bg-brand-400">
                 Browse Menu <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/register" className="btn-secondary border-dark-600 bg-transparent text-white hover:bg-dark-700">
-                Create Account
+              <Link href="/reservations" className="btn-secondary border-dark-600 bg-transparent text-white hover:bg-dark-700">
+                <CalendarDays className="h-4 w-4" /> Reserve a Table
               </Link>
             </div>
           </motion.div>
@@ -129,6 +144,96 @@ export default function HomePage() {
               ? Array.from({ length: 4 }).map((_, i) => <MenuCardSkeleton key={i} />)
               : bestSellers.map((item, i) => <MenuCard key={item._id} item={item} index={i} />)}
           </div>
+        </div>
+      </section>
+
+      <section className="py-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+            <Image
+              src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1000&q=80"
+              alt="Savory Kitchen dining experience"
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+            />
+          </div>
+          <div>
+            <span className="mb-3 inline-block text-sm font-medium text-brand-600">Our Story</span>
+            <h2 className="mb-4 font-display text-3xl font-bold text-dark-900 dark:text-white">
+              Crafted with passion since day one
+            </h2>
+            <p className="mb-6 leading-relaxed text-dark-600 dark:text-dark-300">
+              Savory Kitchen began with a simple mission: serve restaurant-quality meals
+              with warmth, speed, and unforgettable flavour. From our open kitchen to your table,
+              every dish tells a story of fresh ingredients and skilled craftsmanship.
+            </p>
+            <Link href="/about" className="btn-primary">
+              Learn More About Us <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-dark-50 py-16 dark:bg-dark-900/50">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 text-center">
+            <h2 className="font-display text-2xl font-bold text-dark-900 dark:text-white">What Guests Say</h2>
+            <p className="mt-2 text-dark-500">Real stories from our valued customers</p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {TESTIMONIALS.map((t) => (
+              <div key={t.name} className="card">
+                <StarRating rating={t.rating} readonly size="sm" />
+                <p className="mt-4 text-dark-600 dark:text-dark-300">&ldquo;{t.comment}&rdquo;</p>
+                <div className="mt-4 border-t border-dark-100 pt-4 dark:border-dark-800">
+                  <p className="font-semibold text-dark-900 dark:text-white">{t.name}</p>
+                  <p className="text-sm text-dark-500">{t.role}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-2">
+            <div className="card">
+              <h2 className="mb-2 font-display text-2xl font-bold text-dark-900 dark:text-white">Opening Hours</h2>
+              <p className="mb-6 text-dark-500">We&apos;re open every day of the week</p>
+              <ul className="space-y-3">
+                {OPENING_HOURS.map((row) => (
+                  <li key={row.day} className="flex justify-between border-b border-dark-100 pb-2 text-sm dark:border-dark-800">
+                    <span className="font-medium text-dark-900 dark:text-white">{row.day}</span>
+                    <span className="text-dark-500">{row.hours}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <div className="mb-6 flex items-center justify-between">
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-dark-900 dark:text-white">Gallery Preview</h2>
+                  <p className="text-dark-500">A glimpse of our space and cuisine</p>
+                </div>
+                <Link href="/gallery" className="text-sm font-medium text-brand-600 hover:text-brand-700">
+                  View all →
+                </Link>
+              </div>
+              <GalleryPreview limit={4} showLink={false} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-dark-100 bg-dark-900 py-16 dark:border-dark-800">
+        <div className="mx-auto max-w-2xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 className="mb-3 font-display text-2xl font-bold text-white">Stay in the loop</h2>
+          <p className="mb-6 text-dark-400">
+            Subscribe for seasonal menus, exclusive offers, and event nights.
+          </p>
+          <NewsletterForm />
         </div>
       </section>
     </>

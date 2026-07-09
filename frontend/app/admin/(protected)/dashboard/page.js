@@ -16,17 +16,17 @@ function StatCard({ icon: Icon, label, value, color, index }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
-      className="rounded-2xl border border-dark-800 bg-dark-900 p-6"
+      className="rounded-2xl border border-dark-800 bg-dark-900 p-5"
     >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-dark-400">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-white">{value}</p>
-        </div>
-        <div className={`rounded-xl p-3 ${color}`}>
-          <Icon className="h-6 w-6" />
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm text-dark-400">{label}</p>
+        <div className={`shrink-0 rounded-xl p-2.5 ${color}`}>
+          <Icon className="h-5 w-5" />
         </div>
       </div>
+      <p className="break-words text-xl font-bold leading-tight text-white sm:text-2xl">
+        {value}
+      </p>
     </motion.div>
   );
 }

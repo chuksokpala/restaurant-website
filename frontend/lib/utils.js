@@ -37,3 +37,15 @@ export const ORDER_STATUS_COLORS = {
 };
 
 export const DELIVERY_FEE = 500;
+
+export const GALLERY_CATEGORIES = [
+  { value: 'restaurant', label: 'Restaurant' },
+  { value: 'meals', label: 'Meals' },
+  { value: 'kitchen', label: 'Kitchen' },
+  { value: 'chefs', label: 'Chefs' },
+  { value: 'customers', label: 'Customers' },
+  { value: 'events', label: 'Events' },
+  { value: 'interior', label: 'Interior' },
+  { value: 'exterior', label: 'Exterior' },
+  { value: 'promotions', label: 'Promotions' },
+];

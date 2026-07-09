@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,23 +9,48 @@ import toast from 'react-hot-toast';
 import useCartStore from '@/store/cartStore';
 import useAuthStore from '@/store/authStore';
 import { orderService } from '@/services/orderService';
+import { userService } from '@/services/userService';
 import { formatCurrency, DELIVERY_FEE } from '@/lib/utils';
 import Link from 'next/link';
 
 const checkoutSchema = z.object({
   deliveryAddress: z.string().min(5, 'Delivery address is required'),
   phone: z.string().min(10, 'Valid phone number is required'),
+  deliveryInstructions: z.string().max(500).optional(),
 });
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, getSubtotal, getTotal, clearCart } = useCartStore();
-  const { isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
   const [loading, setLoading] = useState(false);
+  const [addresses, setAddresses] = useState([]);
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(checkoutSchema),
+    defaultValues: {
+      phone: user?.phone || '',
+      deliveryAddress: '',
+      deliveryInstructions: '',
+    },
   });
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const load = async () => {
+      try {
+        const { data } = await userService.getAddresses();
+        const list = data.data || [];
+        setAddresses(list);
+        const defaultAddr = list.find((a) => a.isDefault) || list[0];
+        if (defaultAddr) setValue('deliveryAddress', defaultAddr.address);
+        if (user?.phone) setValue('phone', user.phone);
+      } catch {
+        // ignore
+      }
+    };
+    load();
+  }, [isAuthenticated, user, setValue]);
 
   if (!isAuthenticated) {
     return (
@@ -53,6 +78,7 @@ export default function CheckoutPage() {
         items: items.map((item) => ({ menu: item._id, quantity: item.quantity })),
         deliveryAddress: data.deliveryAddress,
         phone: data.phone,
+        deliveryInstructions: data.deliveryInstructions || undefined,
       };
       const { data: res } = await orderService.create(orderData);
       clearCart();
@@ -100,9 +126,37 @@ export default function CheckoutPage() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="card space-y-4">
         <h2 className="font-semibold">Delivery Details</h2>
+
+        <div className="rounded-xl bg-dark-50 p-3 text-sm dark:bg-dark-800">
+          <p><span className="text-dark-500">Name:</span> {user?.name}</p>
+          <p><span className="text-dark-500">Email:</span> {user?.email}</p>
+        </div>
+
+        {addresses.length > 0 && (
+          <div>
+            <label className="mb-1 block text-sm font-medium">Saved Addresses</label>
+            <select
+              className="input-field"
+              defaultValue=""
+              onChange={(e) => {
+                if (e.target.value) setValue('deliveryAddress', e.target.value);
+              }}
+              aria-label="Select a saved address"
+            >
+              <option value="">Select a saved address</option>
+              {addresses.map((a) => (
+                <option key={a._id} value={a.address}>
+                  {a.label}: {a.address}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div>
-          <label className="mb-1 block text-sm font-medium">Delivery Address</label>
+          <label htmlFor="checkout-address" className="mb-1 block text-sm font-medium">Delivery Address</label>
           <textarea
+            id="checkout-address"
             {...register('deliveryAddress')}
             className="input-field min-h-[80px] resize-none"
             placeholder="Enter your full delivery address"
@@ -112,8 +166,9 @@ export default function CheckoutPage() {
           )}
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium">Phone Number</label>
+          <label htmlFor="checkout-phone" className="mb-1 block text-sm font-medium">Phone Number</label>
           <input
+            id="checkout-phone"
             {...register('phone')}
             type="tel"
             className="input-field"
@@ -123,6 +178,21 @@ export default function CheckoutPage() {
             <p className="mt-1 text-sm text-red-500">{errors.phone.message}</p>
           )}
         </div>
+        <div>
+          <label htmlFor="checkout-instructions" className="mb-1 block text-sm font-medium">Delivery Instructions (optional)</label>
+          <textarea
+            id="checkout-instructions"
+            {...register('deliveryInstructions')}
+            className="input-field min-h-[60px] resize-none"
+            placeholder="Gate code, landmark, preferred drop-off..."
+          />
+        </div>
+
+        <div className="rounded-xl border border-dark-100 p-3 text-sm dark:border-dark-800">
+          <p className="font-medium">Payment Method</p>
+          <p className="text-dark-500">Card payment via Paystack (secure redirect)</p>
+        </div>
+
         <button type="submit" disabled={loading} className="btn-primary w-full">
           {loading ? 'Processing...' : `Pay ${formatCurrency(getTotal())}`}
         </button>
